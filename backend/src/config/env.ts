@@ -31,7 +31,9 @@ const schema = z.object({
   SITE_URL: z.string().default(''),
   MAIL_OUTBOX_DIR: z.string().default('outbox'),
   // Correo: «outbox» guarda cada correo como archivo (desarrollo); «smtp» lo envía (p. ej. Gmail con contraseña de aplicación)
-  MAIL_DRIVER: z.enum(['outbox', 'smtp']).default('outbox'),
+  MAIL_DRIVER: z.enum(['outbox', 'smtp', 'brevo']).default('outbox'),
+  // Llave de la API de Brevo (MAIL_DRIVER=brevo): envía por HTTPS, sirve donde SMTP está bloqueado (Render gratuito)
+  BREVO_API_KEY: z.string().default(''),
   SMTP_HOST: z.string().default('smtp.gmail.com'),
   SMTP_PORT: z.coerce.number().int().positive().default(465),
   SMTP_USER: z.string().default(''),
@@ -67,6 +69,9 @@ const schema = z.object({
   .refine((e) => e.MAIL_DRIVER !== 'smtp' || (e.SMTP_USER && e.SMTP_PASS), {
     message: 'Con MAIL_DRIVER=smtp se requieren SMTP_USER y SMTP_PASS (en Gmail, una contraseña de aplicación)',
   })
+  .refine((e) => e.MAIL_DRIVER !== 'brevo' || (e.BREVO_API_KEY && /@/.test(e.MAIL_FROM || e.SMTP_USER)), {
+    message: 'Con MAIL_DRIVER=brevo se requieren BREVO_API_KEY y MAIL_FROM (remitente verificado en Brevo)',
+  })
   .refine((e) => e.PUSH_DRIVER !== 'fcm' || (e.FCM_PROJECT_ID && e.FCM_CLIENT_EMAIL && e.FCM_PRIVATE_KEY), {
     message: 'Con PUSH_DRIVER=fcm se requiere FCM_KEY_FILE (JSON de Firebase) o FCM_PROJECT_ID, FCM_CLIENT_EMAIL y FCM_PRIVATE_KEY',
   })
@@ -75,8 +80,8 @@ const schema = z.object({
     message: 'En producción CORS_ORIGINS lleva los dominios exactos (sin «*»), p. ej. https://zugar.com.mx,https://app.zugar.com.mx',
   })
   .refine((e) => e.NODE_ENV !== 'production' || /^https:\/\//.test(e.API_PUBLIC_URL), { message: 'En producción API_PUBLIC_URL debe empezar con https://' })
-  .refine((e) => e.NODE_ENV !== 'production' || (e.STORAGE_DRIVER === 'r2' && e.MAIL_DRIVER === 'smtp'), {
-    message: 'En producción los archivos van en R2 (STORAGE_DRIVER=r2) y los correos por SMTP (MAIL_DRIVER=smtp)',
+  .refine((e) => e.NODE_ENV !== 'production' || (e.STORAGE_DRIVER === 'r2' && e.MAIL_DRIVER !== 'outbox'), {
+    message: 'En producción los archivos van en R2 (STORAGE_DRIVER=r2) y los correos se envían de verdad (MAIL_DRIVER=smtp o brevo)',
   })
   .refine((e) => e.JWT_ACCESS_SECRET !== e.JWT_REFRESH_SECRET, { message: 'JWT_ACCESS_SECRET y JWT_REFRESH_SECRET deben ser distintos' })
   .refine((e) => e.NODE_ENV !== 'production' || !/[?&]sslmode=disable/.test(e.DATABASE_URL), { message: 'En producción la conexión a PostgreSQL debe ir cifrada (sin sslmode=disable)' });
