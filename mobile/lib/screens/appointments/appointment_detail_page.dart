@@ -16,6 +16,7 @@ import '../../services/repositories/requests_repository.dart';
 import '../../widgets/requests/request_form_sections.dart';
 import '../../models/appointment.dart';
 import '../../services/providers/appointments_provider.dart';
+import '../../services/providers/property_provider.dart';
 import '../../widgets/appointments/appointment_card.dart';
 import '../../widgets/appointments/appointment_chat.dart';
 import '../../widgets/appointments/appointment_place_cards.dart';
@@ -184,9 +185,10 @@ class _DetailState extends ConsumerState<_Detail> {
         children: [
           Semantics(header: true, child: Text('Cita - ${a.property.name}', style: AppTextStyles.pageTitle.copyWith(fontSize: 24))),
           const SizedBox(height: AppSpacing.md),
-          PropertyHero(
+          PropertyGallery(
+            urls: ref.watch(propertyDetailProvider(a.property.id)).value?.photoUrls ?? const <String>[],
             height: 190,
-            semanticLabel: 'Foto de ${a.property.name}',
+            title: a.property.name,
             overlay: a.property.zone == null ? null : LocationChip(label: a.property.zone!),
           ),
           const SizedBox(height: AppSpacing.md),

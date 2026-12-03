@@ -32,7 +32,8 @@ Thumbs.db
 # Firebase: llave privada del servidor (cuenta de servicio). Nunca se sube.
 backend/firebase-key.json
 *firebase-adminsdk*.json
-mobile/android/app/google-services.json
+# mobile/android/app/google-services.json SÍ se sube: es la configuración pública de la app
+# (va dentro del APK) y sin ella el proyecto no compila al clonarlo.
 
 # Respaldos de la base (tienen datos personales)
 respaldos/

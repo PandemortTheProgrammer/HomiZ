@@ -21,6 +21,7 @@ import 'requests_page.dart';
 import '../../widgets/requests/request_form_sections.dart';
 import '../../services/providers/requests_provider.dart';
 import '../../widgets/requests/schedule_request_sheet.dart';
+import '../../widgets/property/property_widgets.dart';
 
 /// Detalle de una solicitud: lo que pidió, la respuesta del asesor y las casas propuestas.
 /// El personal además contesta, propone casas del inventario y cambia el seguimiento.
@@ -254,6 +255,10 @@ class RequestDetailPage extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.md),
                       ],
                       for (final p in value.proposals) ...[
+                        if (p.photo != null) ...[
+                          PropertyHero(url: p.photo, height: 150, semanticLabel: 'Foto de ${p.name}'),
+                          const SizedBox(height: AppSpacing.sm),
+                        ],
                         ListCard(
                           title: p.name,
                           caption: '${Fmt.money(p.price)}${p.operation == 'renta' ? ' / mes' : ''}',
